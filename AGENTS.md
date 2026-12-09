@@ -39,6 +39,7 @@ The web app uses pnpm (`web/`). The server is Go with no outside dependencies. P
 | `web/content/lessons/` | The 30 drafted lessons (see `docs/lessons.md` for rules) |
 | `deploy/` | `install.sh`, `watcher/` (update script, systemd units, tests), `meridian/` snippets |
 | `docs/` | Design documents |
+| `docs/handoffs/` | One file per stopping point (`YYYY-MM-DD-<gate>.md`) so a new session can resume; the newest is the current state |
 | `scripts/` | Repository helper scripts (no-outside-addresses check) |
 | `tools/` | `icons/` now; `validate/` and `callsim/` in later phases |
 
