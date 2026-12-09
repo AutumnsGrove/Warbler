@@ -48,8 +48,9 @@ test-watcher: ## Tests for the host update watcher (fake docker and curl)
 	shellcheck -x deploy/watcher/update.sh deploy/install.sh deploy/watcher/test.sh
 	bash deploy/watcher/test.sh
 
-lint: ## gofmt check
+lint: ## gofmt check, then golangci-lint (same config as CI)
 	@test -z "$$(gofmt -l server web)" || (gofmt -l server web; echo "gofmt needed"; exit 1)
+	golangci-lint run
 
 validate-pitch: ## Make synthetic voices in Python and check Warbler against them (needs uv)
 	cd tools/validate && uv run python pitch_check.py

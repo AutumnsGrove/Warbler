@@ -1,6 +1,7 @@
 package security
 
 import (
+	"context"
 	"io"
 	"log/slog"
 	"net/http"
@@ -20,7 +21,7 @@ func newGuard(mode config.LockMode, logins, hosts []string) *Guard {
 
 func do(g *Guard, path, host, login string) *httptest.ResponseRecorder {
 	h := g.Wrap(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
-	req := httptest.NewRequest(http.MethodGet, path, nil)
+	req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, path, nil)
 	if host != "" {
 		req.Host = host
 	}
