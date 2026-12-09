@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"log/slog"
@@ -35,7 +36,7 @@ func newServer(t *testing.T, lock config.LockMode) (*Server, string) {
 }
 
 func call(s *Server, method, path string, header map[string]string) *httptest.ResponseRecorder {
-	req := httptest.NewRequest(method, path, nil)
+	req := httptest.NewRequestWithContext(context.Background(), method, path, nil)
 	for k, v := range header {
 		req.Header.Set(k, v)
 	}
@@ -92,7 +93,7 @@ func TestBusyFollowsTheTracker(t *testing.T) {
 
 func TestUpdateStartWritesLatestAndIgnoresTheBody(t *testing.T) {
 	s, dir := newServer(t, config.LockOff)
-	req := httptest.NewRequest("POST", "/api/update/start", strings.NewReader(`{"image":"evil/image@sha256:abc"}`))
+	req := httptest.NewRequestWithContext(context.Background(), "POST", "/api/update/start", strings.NewReader(`{"image":"evil/image@sha256:abc"}`))
 	rec := httptest.NewRecorder()
 	s.Handler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusAccepted {

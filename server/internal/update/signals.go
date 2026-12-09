@@ -174,12 +174,15 @@ func (s *Store) readJSON(name string, v any) (fileState, error) {
 // place, so the watcher (which reacts the instant the final name appears)
 // never sees half a file.
 func (s *Store) writeAtomic(name, content string) error {
-	if err := os.MkdirAll(s.Dir, 0o755); err != nil {
+	// The signal files hold an update request and its result, nothing personal.
+	// They stay readable by the watcher, which may run as a different user than
+	// the container if WARBLER_UID is overridden.
+	if err := os.MkdirAll(s.Dir, 0o755); err != nil { //nolint:gosec // see above
 		return fmt.Errorf("creating signal folder: %w", err)
 	}
 	final := filepath.Join(s.Dir, name)
 	tmp := filepath.Join(s.Dir, "."+name+".tmp")
-	if err := os.WriteFile(tmp, []byte(content), 0o644); err != nil {
+	if err := os.WriteFile(tmp, []byte(content), 0o644); err != nil { //nolint:gosec // see above
 		return fmt.Errorf("writing %s: %w", name, err)
 	}
 	if err := os.Rename(tmp, final); err != nil {
