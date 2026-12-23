@@ -2,6 +2,10 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { buildRevision } from '@autumnsgrove/shell/node';
+import { fileURLToPath } from 'node:url';
+
+const webRoot = fileURLToPath(new URL('.', import.meta.url));
 
 // The Go server (server/cmd/warbler) serves this build and the API on one
 // origin. In development, Vite serves the page and forwards API calls to a
@@ -20,6 +24,10 @@ export default defineConfig(({ mode }) => {
 				// Single-page app: the Go server falls back to index.html for any
 				// route it does not know, so one fallback page is enough.
 				adapter: adapter({ fallback: 'index.html', precompress: false, strict: false }),
+				// The house build digest (src/, static/, config, tsconfig, lockfile): the shell cache's name
+				// turns over exactly when the build changes, two builds of the same source are byte-identical,
+				// and SvelteKit's _app/version.json moves on a source-only release too.
+				version: { name: buildRevision(webRoot) },
 				// The page may load only its own files: no outside scripts, fonts,
 				// images or connections. SvelteKit adds exact hashes for the one
 				// inline start-up script, so 'unsafe-inline' is not needed for scripts.
