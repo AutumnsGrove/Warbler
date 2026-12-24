@@ -17,6 +17,11 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     tmpfs: ["/tmp"]
+    # House standard 2.17 (issue #8): a 2 GB board cannot absorb a runaway container. The measured
+    # idle baseline is 8.4 MiB (homelab/docs/warbler.md); 128 MiB leaves headroom and the separate
+    # 192 MiB swap cap bounds a leak.
+    mem_limit: 128m
+    memswap_limit: 192m
     environment:
       # The identity lock (docs/data-api.md). "log" records whether the
       # Tailscale header arrives without refusing anything; "enforce" refuses
